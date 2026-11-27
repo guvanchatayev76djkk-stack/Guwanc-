@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>Дисциплина</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:500px;margin:auto}
+h1{font-size:30px;margin:15px 0 5px}
+.date{color:#9ca3af;margin-bottom:25px}
+.card{background:#1f2937;border-radius:18px;padding:18px;margin-bottom:16px}
+.progress{height:10px;background:#374151;border-radius:10px;overflow:hidden;margin-top:15px}
+.bar{height:100%;width:0;background:#22c55e;transition:.3s}
+.task{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #374151}
+.task:last-child{border:0}
+.task input{width:22px;height:22px;accent-color:#22c55e}
+.task.done span{text-decoration:line-through;color:#9ca3af}
+button{border:0;border-radius:12px;padding:13px;background:#22c55e;color:#111827;font-weight:bold;font-size:16px}
+input[type=text]{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;background:#111827;color:white;font-size:16px;margin-bottom:10px}
+.stats{display:flex;justify-content:space-between;color:#d1d5db}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💪 Дисциплина</h1>
+<div class="date" id="date"></div>
+
+<div class="card">
+<div class="stats">
+<span>Прогресс дня</span>
+<strong id="percent">0%</strong>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="count">0 из 0 выполнено</p>
+</div>
+
+<div class="card">
+<h3>Мои задачи</h3>
+<div id="tasks"></div>
+</div>
+
+<div class="card">
+<h3>Добавить задачу</h3>
+<input type="text" id="newTask" placeholder="Например: зарядка">
+<button onclick="addTask()">Добавить</button>
+</div>
+
+<script>
+const today=new Date().toLocaleDateString('ru-RU');
+document.getElementById('date').textContent=today;
+
+let data=JSON.parse(localStorage.getItem('disciplineData')||'{}');
+if(data.date!==today){
+ data={date:today,tasks:[
+ {name:'Проснуться вовремя',done:false},
+ {name:'Зарядка',done:false},
+ {name:'Выпить воду',done:false},
+ {name:'Прочитать 10 страниц',done:false},
+ {name:'Изучить что-то новое',done:false},
+ {name:'Не откладывать дела',done:false}
+ ]};
+ save();
+}
+
+function save(){
+ localStorage.setItem('disciplineData',JSON.stringify(data));
+ render();
+}
+
+function render(){
+ const list=document.getElementById('tasks');
+ list.innerHTML='';
+ data.tasks.forEach((task,i)=>{
+ const div=document.createElement('div');
+ div.className='task'+(task.done?' done':'');
+ div.innerHTML=`<input type="checkbox" ${task.done?'checked':''}><span></span>`;
+ div.querySelector('span').textContent=task.name;
+ div.querySelector('input').onchange=()=>{
+ data.tasks[i].done=div.querySelector('input').checked;
+ save();
+ };
+ list.appendChild(div);
+ });
+ const done=data.tasks.filter(t=>t.done).length;
+ const total=data.tasks.length;
+ const percent=total?Math.round(done/total*100):0;
+ document.getElementById('percent').textContent=percent+'%';
+ document.getElementById('bar').style.width=percent+'%';
+ document.getElementById('count').textContent=done+' из '+total+' выполнено';
+}
+
+function addTask(){
+ const input=document.getElementById('newTask');
+ const name=input.value.trim();
+ if(!name)return;
+ data.tasks.push({name,done:false});
+ input.value='';
+ save();
+}
+render();
+</script>
+</body>
+</html>
